@@ -57,6 +57,23 @@ describe('text that arrives from a contact', () => {
     assert.equal(parsed.text, 'see https://example.com/a?b=1 now');
   });
 
+  test('an address ends where the sentence goes on', () => {
+    const linksIn = (text: string) => [...JSON.stringify(sms.parseIncoming(text).formatted).matchAll(/"url":"([^"]*)"/g)].map((match) => match[1]);
+    const cases: [string, string[]][] = [
+      ['Is it https://example.com/order/42.', ['https://example.com/order/42']],
+      ['Not https://example.com/a, but https://example.com/b!', ['https://example.com/a', 'https://example.com/b']],
+      ['See https://example.com/a.b/c?d=1,2.', ['https://example.com/a.b/c?d=1,2']],
+      ['https://example.com/wiki/Mercury_(planet)', ['https://example.com/wiki/Mercury_(planet)']],
+      ['(see https://example.com/wiki/Mercury_(planet).)', ['https://example.com/wiki/Mercury_(planet)']],
+      ['(https://example.com/a),(https://example.com/b)', ['https://example.com/a', 'https://example.com/b']],
+      ['https://...', []],
+    ];
+    for (const [text, links] of cases) {
+      assert.deepEqual(linksIn(text), links, text);
+      assert.equal(sms.parseIncoming(text).text, text);
+    }
+  });
+
   test('a text of ten thousand line breaks is read at once', () => {
     const started = Date.now();
     const parsed = sms.parseIncoming(`a${'\n'.repeat(10_000)}b`);

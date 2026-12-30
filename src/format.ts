@@ -21,7 +21,8 @@ import type { SentChannel } from './types.js';
 // _italic_, ~strikethrough~ and ```monospace```, so Markdown for those is turned into WhatsApp's marks. Text that arrives from a contact is
 // not Markdown: a * or an _ typed in a text stays what the person typed, and only a bare address becomes a link.
 
-const URL_PATTERN = /https?:\/\/[^\s<>"')\]]+/g;
+// A closing bracket is part of an address only when the address opened it, and punctuation at the end belongs to the sentence around it.
+const URL_PATTERN = /https?:\/\/(?:\([^\s<>"'()\]]*\)|[^\s<>"')\]])+(?<![.,;:!?])/g;
 
 function splitLinks(block: string): Content[] {
   const children: Content[] = [];
